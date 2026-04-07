@@ -1,0 +1,17 @@
+# macOS
+.DS_Store
+
+# Backend env + build
+backend/.env
+backend/app
+backend/bin/
+
+# Flutter
+frontend/.dart_tool/
+frontend/.flutter-plugins
+frontend/.flutter-plugins-dependencies
+frontend/build/
+
+# Optional IDE files
+.vscode/
+.idea/
