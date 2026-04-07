@@ -9,6 +9,8 @@ import (
 	"strings"
 	"time"
 
+	"github.com/joho/godotenv"
+
 	"github.com/gin-contrib/cors"
 	"github.com/gin-gonic/gin"
 	_ "github.com/lib/pq"
@@ -18,7 +20,7 @@ import (
 )
 
 var db *sql.DB
-var jwtSecret = []byte("supersecretkey")
+var jwtSecret []byte
 
 func generateJWT(userID int) (string, error) {
 	token := jwt.NewWithClaims(jwt.SigningMethodHS256, jwt.MapClaims{
@@ -31,23 +33,20 @@ func generateJWT(userID int) (string, error) {
 
 func main() {
 
-	connStr := os.Getenv("DATABASE_URL")
+	err := godotenv.Load()
+	if err != nil {
+		log.Println(".env file not found")
+	}
 
+	connStr := os.Getenv("DATABASE_URL")
 	if connStr == "" {
 		log.Fatal("DATABASE_URL not set")
 	}
-	var err error
-	db, err = sql.Open("postgres", connStr)
-	if err != nil {
-		log.Fatal("Failed to connect to DB:", err)
-	}
 
-	err = db.Ping()
-	if err != nil {
-		log.Fatal("DB not reachable:", err)
+	jwtSecret = []byte(os.Getenv("JWT_SECRET"))
+	if len(jwtSecret) == 0 {
+		log.Fatal("JWT_SECRET not set")
 	}
-
-	fmt.Println("Database connected successfully")
 
 	r := gin.Default()
 
@@ -87,7 +86,14 @@ func main() {
 	protected.PUT("/clients/:id", updateClient)
 	protected.GET("/dashboard/budget-distribution", dashboardBudgetDistribution)
 
-	r.Run(":8080")
+	r.SetTrustedProxies(nil)
+
+	port := os.Getenv("PORT")
+	if port == "" {
+		port = "8080"
+	}
+
+	r.Run(":" + port)
 }
 
 func register(c *gin.Context) {
