@@ -47,7 +47,18 @@ func main() {
 	if len(jwtSecret) == 0 {
 		log.Fatal("JWT_SECRET not set")
 	}
+	var err2 error
+	db, err2 = sql.Open("postgres", connStr)
+	if err2 != nil {
+		log.Fatal("Failed to connect to DB:", err2)
+	}
 
+	err2 = db.Ping()
+	if err2 != nil {
+		log.Fatal("DB not reachable:", err2)
+	}
+
+	fmt.Println("Database connected successfully")
 	r := gin.Default()
 
 	// ✅ FIXED CORS CONFIGURATION (IMPORTANT FOR FLUTTER WEB)
